@@ -29,6 +29,8 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test
 from sklearn.preprocessing import LabelEncoder
 from xgboost import XGBClassifier
 
+from augment import augment_classical, print_augmentation_info
+
 FEATURES_CSV = "outputs/features/features.csv"
 OUT_DIR = "outputs/results_xgboost"
 RANDOM_STATE = 42
@@ -84,6 +86,11 @@ def main():
         X, y, test_size=0.20, random_state=RANDOM_STATE, stratify=y
     )
     print(f"Train: {len(X_tr)} | Test: {len(X_te)}\n")
+
+    # Augmentasi hanya pada training set
+    y_tr_before = y_tr.copy()
+    X_tr, y_tr = augment_classical(X_tr, y_tr, random_state=RANDOM_STATE)
+    print_augmentation_info(y_tr_before, y_tr, "Gaussian Noise + SMOTE")
 
     clf = XGBClassifier(
         n_estimators=HYPERPARAMS["n_estimators"],

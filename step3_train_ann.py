@@ -34,6 +34,8 @@ from sklearn.metrics import classification_report, ConfusionMatrixDisplay
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 
+from augment import augment_dl_noise, print_augmentation_info
+
 FEATURES_CSV = "outputs/features/features.csv"
 OUT_DIR = "outputs/results_ann"
 RANDOM_STATE = 42
@@ -161,6 +163,11 @@ def main():
     X_tr, X_tmp, y_tr, y_tmp = train_test_split(X, y, test_size=0.30, random_state=RANDOM_STATE, stratify=y)
     X_val, X_te, y_val, y_te = train_test_split(X_tmp, y_tmp, test_size=0.50, random_state=RANDOM_STATE, stratify=y_tmp)
     print(f"Train: {len(X_tr)} | Val: {len(X_val)} | Test: {len(X_te)}\n")
+
+    # Augmentasi hanya pada training set (Gaussian Noise)
+    y_tr_before = y_tr.copy()
+    X_tr, y_tr = augment_dl_noise(X_tr, y_tr, random_state=RANDOM_STATE)
+    print_augmentation_info(y_tr_before, y_tr, "Gaussian Noise")
 
     scaler = StandardScaler()
     X_tr = scaler.fit_transform(X_tr)

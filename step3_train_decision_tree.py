@@ -36,6 +36,8 @@ from sklearn.metrics import classification_report, ConfusionMatrixDisplay
 from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
 
+from augment import augment_classical, print_augmentation_info
+
 FEATURES_CSV = "outputs/features/features.csv"
 OUT_DIR = "outputs/results_decision_tree"
 RANDOM_STATE = 42
@@ -84,6 +86,11 @@ def main():
         X, y, test_size=0.20, random_state=RANDOM_STATE, stratify=y,
     )
     print(f"Train: {len(X_tr)} frame | Test: {len(X_te)} frame\n")
+
+    # Augmentasi hanya pada training set
+    y_tr_before = y_tr.copy()
+    X_tr, y_tr = augment_classical(X_tr, y_tr, random_state=RANDOM_STATE)
+    print_augmentation_info(y_tr_before, y_tr, "Gaussian Noise + SMOTE")
 
     clf = DecisionTreeClassifier(
         max_depth=HYPERPARAMS["max_depth"],
