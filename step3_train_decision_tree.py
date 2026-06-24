@@ -11,36 +11,52 @@ Penting:
         bukan cuma akurasi.
 
 Input : outputs/features/features.csv  (dari step 2, harus sudah ada kolom 'label')
-Output: outputs/results/tree_rules.txt          (aturan pohon, enak buat skripsi)
-        outputs/results/decision_tree.png        (visualisasi pohon)
-        outputs/results/confusion_matrix.png
-        outputs/results/feature_importance.png
-        outputs/results/model.joblib             (model tersimpan)
+Output: outputs/results_decision_tree/
+        ├── config.json
+        ├── model.joblib
+        ├── classification_report.txt
+        ├── confusion_matrix.png
+        ├── decision_tree.png
+        ├── feature_importance.png
+        └── tree_rules.txt
 
 Jalankan: python step3_train_decision_tree.py
 """
 
+import json
 import os
-import numpy as np
-import pandas as pd
+
+import joblib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import joblib
-
-from sklearn.tree import DecisionTreeClassifier, plot_tree, export_text
-from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+import numpy as np
+import pandas as pd
 from sklearn.metrics import classification_report, ConfusionMatrixDisplay
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
 
 FEATURES_CSV = "outputs/features/features.csv"
+OUT_DIR = "outputs/results_decision_tree"
 RANDOM_STATE = 42
-MAX_DEPTH = 8                 # batasi kedalaman supaya pohon tidak overfit & terbaca
+
+HYPERPARAMS = {
+    "model": "DecisionTreeClassifier",
+    "max_depth": 8,
+    "min_samples_leaf": 20,
+    "class_weight": "balanced",
+    "random_state": RANDOM_STATE,
+    "split_ratio": {"train": 0.80, "test": 0.20},
+}
 
 FEATURE_COLS = [
     "knee_L", "knee_R", "hip_L", "hip_R", "ankle_L", "ankle_R",
     "foot_sep", "foot_forward",
     "ankleY_L", "ankleY_R", "heelY_L", "heelY_R",
     "d_knee_L", "d_knee_R", "d_hip_L", "d_hip_R", "d_ankle_L", "d_ankle_R",
+    "rel_hip_Lx", "rel_hip_Ly", "rel_hip_Rx", "rel_hip_Ry",
+    "rel_knee_Lx", "rel_knee_Ly", "rel_knee_Rx", "rel_knee_Ry",
+    "rel_ank_Lx", "rel_ank_Ly", "rel_ank_Rx", "rel_ank_Ry",
 ]
 
 
@@ -49,7 +65,7 @@ def main():
         print(f"Tidak ada {FEATURES_CSV}. Jalankan step2 dulu.")
         return
 
-    os.makedirs("outputs/results", exist_ok=True)
+    os.makedirs(OUT_DIR, exist_ok=True)
 
     df = pd.read_csv(FEATURES_CSV)
     if "label" not in df.columns or df["label"].isna().all():
@@ -64,86 +80,70 @@ def main():
     print(df["label"].value_counts().sort_index(), "\n")
     print(f"Jumlah gambar/frame berlabel: {len(df)}")
 
-    # --- Split per gambar/frame yang sudah terekstrak dan berlabel ---
     X_tr, X_te, y_tr, y_te = train_test_split(
-        X,
-        y,
-        test_size=0.20,
-        random_state=RANDOM_STATE,
-        stratify=y,
+        X, y, test_size=0.20, random_state=RANDOM_STATE, stratify=y,
     )
     print(f"Train: {len(X_tr)} frame | Test: {len(X_te)} frame\n")
 
-    # --- Model ---
     clf = DecisionTreeClassifier(
-        max_depth=MAX_DEPTH,
-        min_samples_leaf=20,        # cegah daun terlalu kecil (anti-overfit)
-        class_weight="balanced",
-        random_state=RANDOM_STATE,
+        max_depth=HYPERPARAMS["max_depth"],
+        min_samples_leaf=HYPERPARAMS["min_samples_leaf"],
+        class_weight=HYPERPARAMS["class_weight"],
+        random_state=HYPERPARAMS["random_state"],
     )
     clf.fit(X_tr, y_tr)
 
-    # --- Evaluasi pada test ---
     y_pred = clf.predict(X_te)
     report = classification_report(y_te, y_pred, zero_division=0)
-    print("=== Laporan klasifikasi (test set, stratified per-frame) ===")
+    print("=== Laporan klasifikasi (Decision Tree) ===")
     print(report)
-    with open("outputs/results/classification_report.txt", "w") as f:
-        f.write("=== Laporan klasifikasi (test set, stratified per-frame) ===\n\n")
+    with open(f"{OUT_DIR}/classification_report.txt", "w") as f:
+        f.write("=== Laporan klasifikasi (Decision Tree, test set) ===\n\n")
         f.write(report)
 
-    # --- Cross-validation stratified per frame ---
     class_counts = pd.Series(y).value_counts()
     min_class_count = int(class_counts.min())
     if min_class_count >= 2:
         k = min(5, min_class_count)
         skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=RANDOM_STATE)
         scores = cross_val_score(clf, X, y, cv=skf, scoring="f1_macro")
-        print(f"StratifiedKFold (k={k}) F1-macro: "
-              f"{scores.mean():.3f} +/- {scores.std():.3f}\n")
+        print(f"StratifiedKFold (k={k}) F1-macro: {scores.mean():.3f} +/- {scores.std():.3f}\n")
     else:
         print("(Ada kelas dengan jumlah < 2, lewati cross-validation.)\n")
 
-    # --- Confusion matrix ---
     fig, ax = plt.subplots(figsize=(7, 6))
-    ConfusionMatrixDisplay.from_predictions(
-        y_te, y_pred, ax=ax, xticks_rotation=45, colorbar=False
-    )
-    ax.set_title("Confusion Matrix (test)")
+    ConfusionMatrixDisplay.from_predictions(y_te, y_pred, ax=ax, xticks_rotation=45, colorbar=False)
+    ax.set_title("Confusion Matrix - Decision Tree (test)")
     fig.tight_layout()
-    fig.savefig("outputs/results/confusion_matrix.png", dpi=120)
+    fig.savefig(f"{OUT_DIR}/confusion_matrix.png", dpi=120)
     plt.close(fig)
 
-    # --- Feature importance ---
     imp = pd.Series(clf.feature_importances_, index=FEATURE_COLS).sort_values()
     fig, ax = plt.subplots(figsize=(8, 6))
     imp.plot.barh(ax=ax)
-    ax.set_title("Pentingnya fitur (Decision Tree)")
+    ax.set_title("Feature Importance - Decision Tree")
     fig.tight_layout()
-    fig.savefig("outputs/results/feature_importance.png", dpi=120)
+    fig.savefig(f"{OUT_DIR}/feature_importance.png", dpi=120)
     plt.close(fig)
     print("Fitur paling berpengaruh:")
     print(imp.sort_values(ascending=False).head(6), "\n")
 
-    # --- Aturan pohon (teks) -> bagus untuk dibahas di skripsi ---
     rules = export_text(clf, feature_names=FEATURE_COLS)
-    with open("outputs/results/tree_rules.txt", "w") as f:
+    with open(f"{OUT_DIR}/tree_rules.txt", "w") as f:
         f.write(rules)
 
-    # --- Visualisasi pohon ---
     fig, ax = plt.subplots(figsize=(22, 12))
-    plot_tree(
-        clf, feature_names=FEATURE_COLS, class_names=clf.classes_,
-        filled=True, rounded=True, fontsize=7, ax=ax,
-    )
-    fig.savefig("outputs/results/decision_tree.png", dpi=110, bbox_inches="tight")
+    plot_tree(clf, feature_names=FEATURE_COLS, class_names=clf.classes_,
+              filled=True, rounded=True, fontsize=7, ax=ax)
+    fig.savefig(f"{OUT_DIR}/decision_tree.png", dpi=110, bbox_inches="tight")
     plt.close(fig)
 
-    # --- Simpan model ---
-    joblib.dump({"model": clf, "features": FEATURE_COLS}, "outputs/results/model.joblib")
+    joblib.dump({"model": clf, "features": FEATURE_COLS}, f"{OUT_DIR}/model.joblib")
 
-    print("Selesai. Cek folder outputs/results/: confusion_matrix.png, decision_tree.png,")
-    print("feature_importance.png, tree_rules.txt, model.joblib")
+    with open(f"{OUT_DIR}/config.json", "w") as f:
+        json.dump(HYPERPARAMS, f, indent=2)
+
+    print(f"Selesai. Cek folder {OUT_DIR}/")
 
 
 if __name__ == "__main__":

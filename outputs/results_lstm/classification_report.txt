@@ -1,0 +1,16 @@
+=== Laporan klasifikasi (LSTM, test set) ===
+
+              precision    recall  f1-score   support
+
+          1B       0.68      0.64      0.66        67
+          1S       0.88      0.96      0.92        23
+          2B       0.83      0.89      0.86       131
+          2S       0.76      0.72      0.74        18
+          3B       0.90      0.85      0.88       121
+          3S       0.78      0.64      0.70        11
+          4B       0.79      0.82      0.80        95
+          4S       0.71      0.62      0.67         8
+
+    accuracy                           0.82       474
+   macro avg       0.79      0.77      0.78       474
+weighted avg       0.82      0.82      0.82       474

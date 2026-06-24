@@ -1,0 +1,16 @@
+=== Laporan klasifikasi (Ensemble VotingClassifier, test set) ===
+
+              precision    recall  f1-score   support
+
+          1B       0.68      0.66      0.67        89
+          1S       0.83      0.77      0.80        31
+          2B       0.86      0.85      0.85       175
+          2S       0.81      0.71      0.76        24
+          3B       0.81      0.88      0.84       161
+          3S       0.54      0.47      0.50        15
+          4B       0.77      0.74      0.75       128
+          4S       0.42      0.50      0.45        10
+
+    accuracy                           0.78       633
+   macro avg       0.71      0.70      0.70       633
+weighted avg       0.78      0.78      0.78       633

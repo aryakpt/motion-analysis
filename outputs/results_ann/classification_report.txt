@@ -1,0 +1,16 @@
+=== Laporan klasifikasi (ANN, test set) ===
+
+              precision    recall  f1-score   support
+
+          1B       0.75      0.64      0.69        67
+          1S       0.84      0.91      0.88        23
+          2B       0.89      0.86      0.88       131
+          2S       0.91      0.56      0.69        18
+          3B       0.86      0.87      0.86       121
+          3S       0.69      0.82      0.75        11
+          4B       0.72      0.86      0.79        96
+          4S       0.60      0.38      0.46         8
+
+    accuracy                           0.81       475
+   macro avg       0.78      0.74      0.75       475
+weighted avg       0.82      0.81      0.81       475

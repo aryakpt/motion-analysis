@@ -1,0 +1,11 @@
+{
+  "model": "DecisionTreeClassifier",
+  "max_depth": 8,
+  "min_samples_leaf": 20,
+  "class_weight": "balanced",
+  "random_state": 42,
+  "split_ratio": {
+    "train": 0.8,
+    "test": 0.2
+  }
+}

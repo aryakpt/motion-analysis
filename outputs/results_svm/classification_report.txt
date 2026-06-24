@@ -1,0 +1,16 @@
+=== Laporan klasifikasi (SVM, test set) ===
+
+              precision    recall  f1-score   support
+
+          1B       0.70      0.74      0.72        89
+          1S       0.83      0.81      0.82        31
+          2B       0.86      0.85      0.85       175
+          2S       0.83      0.79      0.81        24
+          3B       0.83      0.87      0.85       161
+          3S       0.70      0.47      0.56        15
+          4B       0.83      0.79      0.81       128
+          4S       0.62      0.80      0.70        10
+
+    accuracy                           0.81       633
+   macro avg       0.77      0.76      0.76       633
+weighted avg       0.81      0.81      0.81       633

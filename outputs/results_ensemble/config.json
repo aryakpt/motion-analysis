@@ -1,0 +1,31 @@
+{
+  "model": "VotingClassifier (soft)",
+  "voting": "soft",
+  "estimators": {
+    "svm": {
+      "kernel": "rbf",
+      "C": 10.0,
+      "gamma": "scale",
+      "class_weight": "balanced",
+      "probability": true
+    },
+    "random_forest": {
+      "n_estimators": 300,
+      "min_samples_leaf": 5,
+      "max_features": "sqrt",
+      "class_weight": "balanced"
+    },
+    "xgboost": {
+      "n_estimators": 300,
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8
+    }
+  },
+  "random_state": 42,
+  "split_ratio": {
+    "train": 0.8,
+    "test": 0.2
+  }
+}

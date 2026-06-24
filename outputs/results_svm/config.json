@@ -1,0 +1,14 @@
+{
+  "model": "SVC",
+  "kernel": "rbf",
+  "C": 10.0,
+  "gamma": "scale",
+  "class_weight": "balanced",
+  "probability": true,
+  "random_state": 42,
+  "scaler": "StandardScaler",
+  "split_ratio": {
+    "train": 0.8,
+    "test": 0.2
+  }
+}

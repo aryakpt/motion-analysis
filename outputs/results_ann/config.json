@@ -1,0 +1,22 @@
+{
+  "model": "ANN (MLP) - PyTorch",
+  "hidden_layers": [
+    128,
+    64,
+    32
+  ],
+  "activation": "ReLU",
+  "dropout": 0.3,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "batch_size": 32,
+  "epochs": 50,
+  "early_stopping_patience": 5,
+  "lr_scheduler": "ReduceLROnPlateau (factor=0.5, patience=8)",
+  "scaler": "StandardScaler",
+  "split_ratio": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  }
+}

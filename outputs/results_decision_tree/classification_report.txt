@@ -1,0 +1,16 @@
+=== Laporan klasifikasi (Decision Tree, test set) ===
+
+              precision    recall  f1-score   support
+
+          1B       0.58      0.65      0.61        89
+          1S       0.53      0.58      0.55        31
+          2B       0.80      0.62      0.70       175
+          2S       0.16      0.29      0.21        24
+          3B       0.81      0.70      0.75       161
+          3S       0.20      0.33      0.25        15
+          4B       0.66      0.59      0.62       128
+          4S       0.14      0.60      0.22        10
+
+    accuracy                           0.62       633
+   macro avg       0.49      0.55      0.49       633
+weighted avg       0.68      0.62      0.64       633
